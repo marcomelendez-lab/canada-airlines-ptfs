@@ -1,0 +1,719 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canada Airlines PTFS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(140deg, #071c35, #164d77);
+    color: white;
+}
+
+header {
+    background: linear-gradient(120deg, #b71932, #741326);
+    padding: 30px 15px;
+    text-align: center;
+    border-bottom: 4px solid white;
+}
+
+header h1 {
+    font-size: 29px;
+    margin: 10px;
+}
+
+header p {
+    letter-spacing: 3px;
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 15px;
+    background: #092b4b;
+}
+
+nav button {
+    background: #174e78;
+    border: 1px solid white;
+    color: white;
+    padding: 12px 17px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+nav button:hover {
+    background: #c51e39;
+}
+
+section {
+    display: none;
+    max-width: 750px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+section.active {
+    display: block;
+}
+
+.card {
+    background: #ffffff13;
+    border: 1px solid #ffffff40;
+    padding: 18px;
+    border-radius: 13px;
+    margin: 15px 0;
+}
+
+.flight {
+    background: #ffffff16;
+    border: 1px solid #ffffff35;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+}
+
+.flight h3 {
+    color: #ffffff;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 7px;
+    border: none;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+button {
+    cursor: pointer;
+}
+
+.reserve {
+    width: 100%;
+    padding: 13px;
+    background: #d51e38;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+.confirm {
+    width: 100%;
+    padding: 14px;
+    background: #1679e8;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 15px;
+    box-shadow: 0 0 15px #168aff;
+    opacity: .4;
+}
+
+.confirm.ready {
+    opacity: 1;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.notice {
+    background: #174e78;
+    border-left: 4px solid #42a5ff;
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 7px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div style="font-size:30px">❄️ 🎄 ❄️</div>
+    <h1>🇨🇦 CANADA AIRLINES</h1>
+    <p>PTFS VIRTUAL AIRLINE</p>
+    <h3>✈️ Christmas Flights ✈️</h3>
+    <div>🎅🏻 ❄️ 🎁 ❄️</div>
+</header>
+
+<nav>
+    <button onclick="showPage('flights')">✈️ Vuelos</button>
+    <button onclick="showPage('reservations')">🎫 Reservaciones</button>
+    <button onclick="showPage('soon')">🎄 Próximamente</button>
+    <button onclick="showPage('admin')">🔐 Admin</button>
+</nav>
+
+<!-- VUELOS -->
+
+<section id="flights" class="active">
+    <h2>✈️ Nuestros vuelos</h2>
+    <p>Consulta los próximos vuelos de Canada Airlines.</p>
+    <div id="flightList"></div>
+</section>
+
+<!-- RESERVACIONES -->
+
+<section id="reservations">
+    <h2>🎫 Reservaciones</h2>
+    <p>Selecciona el vuelo que deseas reservar.</p>
+
+    <div id="reservationFlights"></div>
+
+    <div id="bookingForm" class="card hidden">
+        <h2>🛫 Reserva tu vuelo</h2>
+
+        <p id="selectedFlight"></p>
+
+        <label>Usuario de Roblox</label>
+        <input id="robloxUser"
+               placeholder="Tu usuario de Roblox">
+
+        <label>Fecha del vuelo</label>
+        <input id="flightDate" type="date">
+
+        <button id="confirmButton"
+                class="confirm"
+                disabled
+                onclick="makeReservation()">
+            CONFIRMAR RESERVACIÓN
+        </button>
+
+        <button class="reserve"
+                onclick="closeBooking()">
+            CANCELAR
+        </button>
+    </div>
+
+    <div id="confirmation" class="card hidden"></div>
+</section>
+
+<!-- PROXIMAMENTE -->
+
+<section id="soon">
+    <div class="card" style="text-align:center">
+        <h1>🎄 PRÓXIMAMENTE</h1>
+        <h2>🇨🇦 Canada Airlines</h2>
+        <p>Nuevos destinos y vuelos especiales.</p>
+        <p>🎁 Nuevos aviones</p>
+        <p>❄️ Eventos navideños</p>
+        <p>✈️ Más experiencias PTFS</p>
+    </div>
+</section>
+
+<!-- ADMINISTRADOR -->
+
+<section id="admin">
+
+    <div id="login" class="card">
+        <h2>🔐 Panel privado</h2>
+        <p>Acceso exclusivo para administradores.</p>
+
+        <input id="adminCode"
+               type="password"
+               placeholder="Código de administrador">
+
+        <button class="reserve" onclick="loginAdmin()">
+            ENTRAR
+        </button>
+
+        <p id="loginError"></p>
+    </div>
+
+    <div id="dashboard" class="hidden">
+
+        <div class="card">
+            <h2>👑 Panel de administración</h2>
+            <button class="reserve" onclick="logoutAdmin()">
+                CERRAR SESIÓN
+            </button>
+
+            <p id="statistics"></p>
+        </div>
+
+        <!-- CREAR VUELOS -->
+
+        <div class="card">
+            <h2>➕ Crear nuevo vuelo</h2>
+
+            <label>Nombre del vuelo</label>
+            <input id="newFlightName"
+                   placeholder="Ej. Toronto Express">
+
+            <label>Origen</label>
+            <input id="newOrigin"
+                   placeholder="Toronto">
+
+            <label>Destino</label>
+            <input id="newDestination"
+                   placeholder="Vancouver">
+
+            <label>Fecha</label>
+            <input id="newDate" type="date">
+
+            <label>Hora</label>
+            <input id="newTime" type="time">
+
+            <button class="confirm ready"
+                    onclick="addFlight()">
+                PUBLICAR VUELO
+            </button>
+        </div>
+
+        <!-- RESERVAS RECIBIDAS -->
+
+        <div class="card">
+            <h2>🎫 Reservaciones recibidas</h2>
+            <div id="adminReservations"></div>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    🇨🇦 CANADA AIRLINES PTFS<br>
+    ❄️ THANK YOU FOR FLYING WITH US ❄️
+</footer>
+
+<script>
+
+// BASE DE DATOS LOCAL
+
+let flights = JSON.parse(
+    localStorage.getItem("ca_flights")
+) || [];
+
+let reservations = JSON.parse(
+    localStorage.getItem("ca_reservations")
+) || [];
+
+let selectedFlight = null;
+
+// GUARDAR DATOS
+
+function saveData() {
+    localStorage.setItem(
+        "ca_flights",
+        JSON.stringify(flights)
+    );
+
+    localStorage.setItem(
+        "ca_reservations",
+        JSON.stringify(reservations)
+    );
+}
+
+// CAMBIAR PÁGINAS
+
+function showPage(page) {
+    document.querySelectorAll("section")
+        .forEach(section => {
+            section.classList.remove("active");
+        });
+
+    document.getElementById(page)
+        .classList.add("active");
+
+    renderFlights();
+}
+
+// MOSTRAR VUELOS
+
+function renderFlights() {
+
+    let list = document.getElementById("flightList");
+    let reserveList = document.getElementById(
+        "reservationFlights"
+    );
+
+    list.innerHTML = "";
+    reserveList.innerHTML = "";
+
+    flights.forEach((flight, index) => {
+
+        let html = `
+            <div class="flight">
+                <h3>✈️ ${flight.name}</h3>
+
+                <h2>
+                    ${flight.origin}
+                    ✈️
+                    ${flight.destination}
+                </h2>
+
+                <p>📅 ${flight.date}</p>
+                <p>🕒 ${flight.time}</p>
+            </div>
+        `;
+
+        list.innerHTML += html;
+
+        reserveList.innerHTML += `
+            <div class="flight">
+                <h3>${flight.name}</h3>
+
+                <h2>
+                    ${flight.origin}
+                    ✈️
+                    ${flight.destination}
+                </h2>
+
+                <p>📅 ${flight.date}</p>
+                <p>🕒 ${flight.time}</p>
+
+                <button class="reserve"
+                    onclick="openBooking(${index})">
+                    RESERVAR
+                </button>
+            </div>
+        `;
+    });
+}
+
+// ABRIR RESERVACIÓN
+
+function openBooking(index) {
+
+    selectedFlight = flights[index];
+
+    document.getElementById(
+        "selectedFlight"
+    ).innerText =
+        selectedFlight.name +
+        " | " +
+        selectedFlight.origin +
+        " → " +
+        selectedFlight.destination;
+
+    let dateInput = document.getElementById(
+        "flightDate"
+    );
+
+    dateInput.value = selectedFlight.date;
+    dateInput.min = selectedFlight.date;
+
+    document.getElementById(
+        "bookingForm"
+    ).classList.remove("hidden");
+
+    document.getElementById(
+        "confirmation"
+    ).classList.add("hidden");
+
+    validateForm();
+}
+
+// VALIDAR DATOS
+
+document.getElementById(
+    "robloxUser"
+).addEventListener("input", validateForm);
+
+document.getElementById(
+    "flightDate"
+).addEventListener("input", validateForm);
+
+function validateForm() {
+
+    let user = document.getElementById(
+        "robloxUser"
+    ).value.trim();
+
+    let date = document.getElementById(
+        "flightDate"
+    ).value;
+
+    let valid =
+        user.length >= 3 &&
+        date !== "" &&
+        selectedFlight &&
+        date >= selectedFlight.date;
+
+    let button = document.getElementById(
+        "confirmButton"
+    );
+
+    button.disabled = !valid;
+
+    button.classList.toggle("ready", valid);
+}
+
+// ENVIAR RESERVACIÓN
+
+function makeReservation() {
+
+    if (!selectedFlight) return;
+
+    let user = document.getElementById(
+        "robloxUser"
+    ).value.trim();
+
+    let date = document.getElementById(
+        "flightDate"
+    ).value;
+
+    if (user.length < 3 || !date ||
+        date < selectedFlight.date) return;
+
+    let reservation = {
+        id: Date.now(),
+        user: user,
+        flight: selectedFlight.name,
+        date: date,
+        status: "Pendiente",
+        notice: ""
+    };
+
+    reservations.push(reservation);
+
+    saveData();
+
+    document.getElementById(
+        "bookingForm"
+    ).classList.add("hidden");
+
+    let confirmation = document.getElementById(
+        "confirmation"
+    );
+
+    confirmation.innerHTML = `
+        <h2>🎄 ¡RESERVACIÓN ENVIADA!</h2>
+
+        <p>Tu solicitud fue recibida.</p>
+
+        <p>Usuario: ${user}</p>
+
+        <p>Vuelo: ${selectedFlight.name}</p>
+
+        <p>Fecha: ${date}</p>
+
+        <p>Estado: Pendiente</p>
+
+        <h2>🇨🇦 ✈️ ❄️</h2>
+    `;
+
+    confirmation.classList.remove("hidden");
+
+    selectedFlight = null;
+}
+
+// CANCELAR
+
+function closeBooking() {
+
+    document.getElementById(
+        "bookingForm"
+    ).classList.add("hidden");
+
+    selectedFlight = null;
+}
+
+// ADMINISTRADOR
+
+function loginAdmin() {
+
+    let code = document.getElementById(
+        "adminCode"
+    ).value;
+
+    if (code === "1111") {
+
+        document.getElementById(
+            "login"
+        ).classList.add("hidden");
+
+        document.getElementById(
+            "dashboard"
+        ).classList.remove("hidden");
+
+        renderAdmin();
+
+    } else {
+
+        document.getElementById(
+            "loginError"
+        ).innerText = "❌ Código incorrecto";
+    }
+}
+
+// CERRAR SESIÓN
+
+function logoutAdmin() {
+
+    document.getElementById(
+        "dashboard"
+    ).classList.add("hidden");
+
+    document.getElementById(
+        "login"
+    ).classList.remove("hidden");
+
+    document.getElementById(
+        "adminCode"
+    ).value = "";
+}
+
+// AÑADIR VUELO
+
+function addFlight() {
+
+    let name = document.getElementById(
+        "newFlightName"
+    ).value.trim();
+
+    let origin = document.getElementById(
+        "newOrigin"
+    ).value.trim();
+
+    let destination = document.getElementById(
+        "newDestination"
+    ).value.trim();
+
+    let date = document.getElementById(
+        "newDate"
+    ).value;
+
+    let time = document.getElementById(
+        "newTime"
+    ).value;
+
+    if (!name || !origin ||
+        !destination || !date || !time) {
+
+        alert("Completa todos los datos");
+        return;
+    }
+
+    flights.push({
+        name,
+        origin,
+        destination,
+        date,
+        time
+    });
+
+    saveData();
+    renderFlights();
+    renderAdmin();
+
+    alert("✈️ ¡Vuelo publicado!");
+
+}
+
+// MOSTRAR RESERVACIONES EN ADMIN
+
+function renderAdmin() {
+
+    document.getElementById(
+        "statistics"
+    ).innerHTML = `
+        ✈️ Vuelos: ${flights.length}<br>
+        🎫 Reservaciones: ${reservations.length}
+    `;
+
+    let container = document.getElementById(
+        "adminReservations"
+    );
+
+    container.innerHTML = "";
+
+    if (reservations.length === 0) {
+        container.innerHTML =
+            "<p>No hay reservaciones todavía.</p>";
+        return;
+    }
+
+    reservations.forEach((reservation, index) => {
+
+        container.innerHTML += `
+            <div class="flight">
+
+                <h3>👤 ${reservation.user}</h3>
+
+                <p>✈️ ${reservation.flight}</p>
+
+                <p>📅 ${reservation.date}</p>
+
+                <p>
+                    Estado:
+                    <b>${reservation.status}</b>
+                </p>
+
+                <p>${reservation.notice}</p>
+
+                <button class="confirm ready"
+                    onclick="acceptReservation(${index})">
+                    ✓ ACEPTAR RESERVACIÓN
+                </button>
+
+                <button class="reserve"
+                    onclick="sendFlightNotice(${index})">
+                    🔔 AVISAR DÍA DEL VUELO
+                </button>
+
+            </div>
+        `;
+    });
+}
+
+// ACEPTAR RESERVACIÓN
+
+function acceptReservation(index) {
+
+    reservations[index].status = "Aceptado";
+
+    reservations[index].notice =
+        "✅ ¡Tu reservación ha sido ACEPTADA! 🇨🇦";
+
+    saveData();
+    renderAdmin();
+
+}
+
+// AVISO DEL DÍA DEL VUELO
+
+function sendFlightNotice(index) {
+
+    reservations[index].notice =
+        "🔔 ¡HOY ES EL DÍA DE TU VUELO! " +
+        "Prepárate para volar con Canada Airlines PTFS. ✈️";
+
+    saveData();
+    renderAdmin();
+
+}
+
+// INICIAR APP
+
+renderFlights();
+
+</script>
+
+</body>
+</html>
